@@ -1,0 +1,73 @@
+textures a persist
+
+# The bottom strip stores reaction progress on the left and compact progress on the right.
+startgroup
+    viewport_size 1.0 0.05
+    output_texture a
+    shaders mochi-reaction
+endgroup
+
+startgroup
+    viewport_size 0.05 0.05
+    output_texture a
+    var float REACTION 1.0
+    animation_start user:mochi-success
+    animation_stop 780 | user:mochi-failure | user:mochi-interrupted | tab-change | window-focus-out
+    animation_step 24
+    shaders mochi-reaction
+endgroup
+
+startgroup
+    viewport_size 0.05 0.05
+    output_texture a
+    var float REACTION 2.0
+    animation_start user:mochi-failure
+    animation_stop 720 | user:mochi-success | user:mochi-interrupted | tab-change | window-focus-out
+    animation_step 24
+    shaders mochi-reaction
+endgroup
+
+startgroup
+    viewport_size 0.05 0.05
+    output_texture a
+    var float REACTION 3.0
+    animation_start user:mochi-interrupted
+    animation_stop 560 | user:mochi-success | user:mochi-failure | tab-change | window-focus-out
+    animation_step 24
+    shaders mochi-reaction
+endgroup
+
+startgroup
+    viewport_pos 0.75 0.0
+    viewport_size 0.25 0.05
+    output_texture a
+    var float COMPACT 1.0
+    animation_toggle user:mochi-compact
+    animation_step 0
+    shaders mochi-reaction
+endgroup
+
+startgroup
+    viewport_pos 0.375 0.0
+    viewport_size 0.25 0.05
+    output_texture a
+    animation_start os-window-focus-in | user-activity
+    animation_stop never
+    animation_duration 12000
+    animation_step 32
+    shaders mochi-wake
+endgroup
+
+# Keep the figure's sleep and wake state for the next render.
+startgroup
+    attach
+    viewport_size 0.05 0.05
+    output_texture persist
+    var bool SAVE_STATE true
+    shaders mochi-wake
+endgroup
+
+startgroup
+    attach
+    shaders mochi
+endgroup
