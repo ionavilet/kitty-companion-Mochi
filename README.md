@@ -1,38 +1,46 @@
 # Mochi Terminal Companion
 
-[English](#english) · [ภาษาไทย](#ภาษาไทย)
+Mochi is a tiny ghost that lives in the bottom-right corner of [Kitty](https://sw.kovidgoyal.net/kitty/). It taps along as you type, thinks while commands run, and reacts when they finish. Leave the prompt idle and Mochi dozes off.
 
-## English
+[Quick start](#quick-start) · [Install](#install-in-your-kitty-config) · [Customize](#customize-mochi) · [ภาษาไทย](#ภาษาไทย)
 
-Mochi is a little ghost that floats in the lower-right corner of Kitty. A custom shader draws Mochi's expressions, gestures, and keyboard. The project requires Kitty 0.51 or later, Fish, and `slangc` available to Kitty.
+## Quick start
 
-### Open a demo window
+You'll need **Kitty 0.51 or later**, **Fish**, and the **Slang shader compiler** (`slangc`) available on your `PATH`.
 
-Run this from the project directory.
+Clone or download this repository, open a terminal in the project directory, and run the bundled preset in a separate Kitty window.
 
 ```sh
 KITTY_CONFIG_DIRECTORY="$PWD" kitty --config "$PWD/kitty.conf"
 ```
 
-To use your existing Kitty theme, load your usual `kitty.conf` first and the project config second.
+| Try this | What Mochi does |
+| --- | --- |
+| Type at the Fish prompt | Taps along on its keyboard |
+| Run `sleep 2` | Thinks while the command runs, then celebrates |
+| Run `sleep 10` | Starts swaying, tapping alternate paws, and watching bouncing dots after 5 seconds |
+| Run `false` | Looks disappointed |
+| Press **Ctrl+C** during `sleep 10` | Startles when the command is interrupted |
+| Leave the prompt idle for about 9 seconds | Dozes off with floating Zs. Moving the mouse or typing wakes Mochi. The wake-up animation finishes before the next typing pose. |
+| Press **Ctrl+Shift+M** | Toggles between full size and 60% size |
+
+Mochi hides while an application uses Kitty's alternate screen, as many full-screen editors and pagers do.
+
+## Install in your Kitty config
+
+Run these commands from the project directory. If you use a custom Kitty config directory, set `kitty_config` to that path.
 
 ```sh
-KITTY_CONFIG_DIRECTORY="$PWD" kitty \
-    --config "$HOME/.config/kitty/kitty.conf" \
-    --config "$PWD/kitty.conf"
+kitty_config="${KITTY_CONFIG_DIRECTORY:-${XDG_CONFIG_HOME:-$HOME/.config}/kitty}"
+mkdir -p "$kitty_config/shaders"
+cp mochi_watcher.py "$kitty_config/"
+cp shaders/*.slang shaders/*.pipeline "$kitty_config/shaders/"
 ```
 
-Type at the prompt to see Mochi tap the keyboard. Run `sleep 2` to see Mochi think and then celebrate, try `false` to see the disappointed reaction, or press Ctrl+C during `sleep 10` to see Mochi startle. Mochi hides while a full-screen program uses the alternate screen.
-
-Run `sleep 10` to see the long-wait animation. After 5 seconds, Mochi eases out of the thinking pose, sways, taps the keyboard with alternating paws, and glances at three dots bouncing in sequence.
-
-Leave the prompt idle and Mochi will blink, then doze off after about 9 seconds with soft breathing and floating Zs. Move the mouse or type to wake Mochi. The little ghost lifts its head, yawns, and opens its eyes before it starts tapping again. The wake-up animation takes about 0.6 seconds. Press **Ctrl+Shift+M** to shrink Mochi to 60% of its original size. Press it again to restore the original size.
-
-### Use Mochi in your regular Kitty setup
-
-Place `mochi_watcher.py` in your Kitty configuration directory. Copy the files from the project's `shaders/` directory into the `shaders/` subdirectory of your Kitty configuration. Add these settings to your existing `kitty.conf`.
+Add these settings to your existing `kitty.conf`. Keep any other shaders on the same `custom_shaders` line, and replace the old `typing` entry if you're upgrading from an earlier version of Mochi.
 
 ```conf
+shell fish
 shell_integration enabled
 mouse_hide_wait -1
 watcher mochi_watcher.py
@@ -40,48 +48,54 @@ custom_shaders mochi
 map ctrl+shift+m shader_event mochi-compact
 ```
 
-If your `custom_shaders` list already contains `typing`, replace that entry with `mochi`. If you use other shaders, keep their names on the same line. Open a new Kitty window to load the watcher.
+Open a fresh Kitty instance to load the shaders and watcher.
 
-### Project files
+## Customize Mochi
 
-- `shaders/mochi.slang` draws Mochi and reads Kitty's command state. The thinking pose starts after about 300 ms.
-- `shaders/mochi-wake.slang` stores the sleeping pose and wake-up progress between frames.
-- `shaders/mochi.pipeline` and `shaders/mochi-reaction.slang` pass reaction and size information to the shader that draws Mochi.
-- `mochi_watcher.py` reads the exit status of commands in the active pane and sends the corresponding shader event through Kitty.
+| To change… | Edit… |
+| --- | --- |
+| Compact-mode shortcut | Change the key combination in the `shader_event mochi-compact` mapping in [kitty.conf](kitty.conf). |
+| Size, corner spacing, and colors | Edit `scale`, `margin`, and the color values in [mochi.slang](shaders/mochi.slang). The two scale values are for full size and compact mode. |
+| When the long-wait pose begins | In [mochi.slang](shaders/mochi.slang), adjust the `5.0` and `5.6` in `longWait` and the matching `5.0` offset in `waitPhase`. These are seconds. |
+| Sleep and wake timing | In [mochi-wake.slang](shaders/mochi-wake.slang), edit `smoothstep(8.0, 9.0, idleAge)` for the sleep transition or set `WAKE_SECONDS` to change how long Mochi takes to wake. |
+| How long reactions last | In [mochi.pipeline](shaders/mochi.pipeline), edit the millisecond value on the `animation_stop` line for the success, failure, or interrupt group. |
+| Which exit codes trigger a reaction | Edit `on_cmd_startstop` in [mochi_watcher.py](mochi_watcher.py). |
+
+For example, set `WAKE_SECONDS` to `0.8` for a slightly longer yawn. After editing, open a fresh demo window with the quick-start command. If you installed Mochi by copying the files, copy the edited files to your Kitty config directory and open a fresh Kitty instance.
+
+If Mochi appears but never reacts when a command finishes, check that Fish is running, shell integration is enabled, and `watcher mochi_watcher.py` points to a file in your Kitty config directory.
 
 ---
 
 ## ภาษาไทย
 
-Mochi เป็นผีตัวเล็กที่ลอยอยู่มุมขวาล่างของ Kitty ใช้ custom shader วาดสีหน้า ท่าทาง และคีย์บอร์ด ต้องใช้ Kitty 0.51 ขึ้นไป, Fish และ `slangc` ที่ Kitty เรียกได้
+Mochi คือผีน้อยที่ลอยอยู่มุมขวาล่างของ Kitty พิมพ์ตามเรา ทำท่าคิดระหว่างรันคำสั่ง และแสดงอารมณ์เมื่อคำสั่งจบ ถ้าพักที่ prompt สักครู่ก็จะฟุบหลับ
 
-### เปิดหน้าต่างทดลอง
+### เริ่มใช้งาน
 
-รันจากโฟลเดอร์โปรเจกต์
+ต้องมี **Kitty 0.51 ขึ้นไป**, **Fish** และ **`slangc`** ใน `PATH` หลังโคลนหรือดาวน์โหลดโปรเจกต์ ให้รันจากโฟลเดอร์โปรเจกต์เพื่อเปิดหน้าต่างเดโม
 
 ```sh
 KITTY_CONFIG_DIRECTORY="$PWD" kitty --config "$PWD/kitty.conf"
 ```
 
-ถ้าต้องการใช้ธีมจาก `kitty.conf` เดิม ให้โหลดไฟล์เดิมก่อนแล้วตามด้วยไฟล์ของโปรเจกต์
+ลองพิมพ์ที่ prompt เพื่อดูท่าเคาะแป้น รัน `sleep 2` เพื่อดูท่าคิดและดีใจ หรือ `sleep 10` เพื่อดูท่ารอนานหลังครบ 5 วินาที ลอง `false` เพื่อดูท่าผิดหวัง หรือกด **Ctrl+C** ระหว่างรันเพื่อดูท่าสะดุ้ง พักประมาณ 9 วินาทีเพื่อดูท่าหลับ แล้วขยับเมาส์หรือพิมพ์เพื่อปลุก Mochi จะเล่นท่าตื่นจนจบก่อนเริ่มเคาะแป้น กด **Ctrl+Shift+M** เพื่อสลับระหว่างขนาดปกติกับขนาด 60% Mochi จะซ่อนระหว่างที่โปรแกรมใช้ alternate screen
+
+### ติดตั้งกับ Kitty ที่ใช้ประจำ
+
+รันจากโฟลเดอร์โปรเจกต์ หากใช้โฟลเดอร์คอนฟิก Kitty ตำแหน่งอื่น ให้เปลี่ยนค่า `kitty_config` เป็นตำแหน่งที่ใช้อยู่
 
 ```sh
-KITTY_CONFIG_DIRECTORY="$PWD" kitty \
-    --config "$HOME/.config/kitty/kitty.conf" \
-    --config "$PWD/kitty.conf"
+kitty_config="${KITTY_CONFIG_DIRECTORY:-${XDG_CONFIG_HOME:-$HOME/.config}/kitty}"
+mkdir -p "$kitty_config/shaders"
+cp mochi_watcher.py "$kitty_config/"
+cp shaders/*.slang shaders/*.pipeline "$kitty_config/shaders/"
 ```
 
-พิมพ์ที่ prompt เพื่อดูท่าเคาะแป้น จากนั้นลอง `sleep 2` เพื่อดูท่าคิดและท่าดีใจ, `false` เพื่อดูท่าผิดหวัง หรือกด Ctrl+C ระหว่าง `sleep 10` เพื่อดูท่าสะดุ้ง เมื่อโปรแกรมเต็มจอใช้ alternate screen ตัว Mochi จะซ่อนชั่วคราว
-
-ลอง `sleep 10` เพื่อดูท่ารอนาน หลังคำสั่งรันครบ 5 วินาที Mochi จะค่อย ๆ เปลี่ยนจากท่าคิดเป็นโยกตัว แตะคีย์บอร์ดสลับมือ และเหลือบมองจุดสามจุดที่เด้งไล่กัน
-
-ถ้าพักที่ prompt Mochi จะกะพริบตา แล้วฟุบหลับหายใจเบา ๆ พร้อมตัว Z ลอยขึ้นหลังประมาณ 9 วินาที ขยับเมาส์หรือพิมพ์เพื่อปลุก Mochi จะเงยหน้า หาว และลืมตาให้จบในประมาณ 0.6 วินาทีก่อนเริ่มเคาะแป้น กด **Ctrl+Shift+M** เพื่อย่อ Mochi เหลือ 60% และกดอีกครั้งเพื่อกลับขนาดเดิม
-
-### ใช้กับ Kitty ที่เปิดตามปกติ
-
-วาง `mochi_watcher.py` ในโฟลเดอร์คอนฟิก Kitty และวางไฟล์จาก `shaders/` ในโฟลเดอร์ `shaders/` ของ Kitty แล้วตั้งค่าต่อไปนี้ใน `kitty.conf` เดิม
+เพิ่มค่าด้านล่างใน `kitty.conf` เดิม หากมี shader อื่น ให้เก็บชื่อไว้ในบรรทัด `custom_shaders` เดียวกัน และเปลี่ยนชื่อ `typing` เป็น `mochi` หากอัปเกรดจากรุ่นเก่า จากนั้นเปิด Kitty ใหม่เพื่อโหลด shader และ watcher
 
 ```conf
+shell fish
 shell_integration enabled
 mouse_hide_wait -1
 watcher mochi_watcher.py
@@ -89,11 +103,13 @@ custom_shaders mochi
 map ctrl+shift+m shader_event mochi-compact
 ```
 
-หากมี `custom_shaders typing` ให้เปลี่ยนเป็น `custom_shaders mochi` แล้วเปิดหน้าต่าง Kitty ใหม่เพื่อให้โหลด watcher
+### ปรับแต่ง Mochi
 
-### ไฟล์ในโปรเจกต์
+- **คีย์ลัดย่อขนาด** แก้ปุ่มในบรรทัด `shader_event mochi-compact` ใน [kitty.conf](kitty.conf)
+- **ขนาด ตำแหน่ง และสี** แก้ `scale`, `margin` และค่าสีใน [mochi.slang](shaders/mochi.slang)
+- **เวลาเริ่มท่ารอนาน** แก้ `5.0` และ `5.6` ใน `longWait` และแก้ `5.0` ใน `waitPhase` ให้ตรงกับเวลาเริ่ม
+- **เวลาหลับและตื่น** แก้ `smoothstep(8.0, 9.0, idleAge)` หรือ `WAKE_SECONDS` ใน [mochi-wake.slang](shaders/mochi-wake.slang)
+- **ระยะเวลาท่าตอบสนอง** แก้ค่า `animation_stop` ของกลุ่มอีเวนต์ใน [mochi.pipeline](shaders/mochi.pipeline) หน่วยเป็นมิลลิวินาที
+- **การแยกผลคำสั่ง** แก้ `on_cmd_startstop` ใน [mochi_watcher.py](mochi_watcher.py)
 
-- `shaders/mochi.slang` วาดตัวละครและอ่านสถานะกำลังรันจาก Kitty โดยท่าคิดเริ่มหลังประมาณ 300 ms
-- `shaders/mochi-wake.slang` เก็บท่าหลับและความคืบหน้าของท่าตื่นระหว่างเฟรม
-- `shaders/mochi.pipeline` และ `shaders/mochi-reaction.slang` ส่งความคืบหน้าของท่าตอบสนองและการย่อขนาดไปยัง shader ที่วาด Mochi
-- `mochi_watcher.py` รับ exit status ของคำสั่งใน pane ที่กำลังใช้งาน แล้วส่งอีเวนต์ให้ shader ผ่าน Kitty
+หลังแก้ไฟล์ให้เปิดเดโมใหม่เพื่อตรวจผล หากติดตั้งด้วยการคัดลอกไฟล์ ให้คัดลอกไฟล์ที่แก้ไปยังโฟลเดอร์คอนฟิก Kitty แล้วเปิด Kitty ใหม่ ถ้า Mochi แสดงอยู่แต่ไม่ตอบสนองตอนคำสั่งจบ ให้ตรวจว่าใช้ Fish เปิด shell integration แล้ว และ Kitty หาไฟล์ watcher เจอ
